@@ -1,3 +1,4 @@
+import { dayStatus } from "../lib/status.ts";
 import { openStore, mode } from "../lib/store.ts";
 import { live } from "../lib/generate.ts";
 import { pacificDay, type Generate } from "../lib/edition.ts";
@@ -16,12 +17,9 @@ try {
   const summary = await reviewDay(db, day, online ? live : sample);
   console.table(summary);
   if (summary.completed !== summary.planned) {
-    const errors = await db.query(
-      `SELECT reviewer,author,attempt,error FROM review_attempts
-      WHERE day=$1 AND error IS NOT NULL ORDER BY reviewer,author,attempt`,
-      [day],
-    );
-    if (errors.length) console.table(errors);
+    const status = await dayStatus(db, day);
+    if (status?.outstandingReviews.length)
+      console.table(status.outstandingReviews);
     process.exitCode = 1;
   }
 } finally {

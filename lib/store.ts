@@ -22,10 +22,10 @@ export function mode() {
     throw new Error("BOARD_MODE must be demo or live");
   return value;
 }
-export function openLocal(path: string): Store {
-  const db = new DatabaseSync(path);
+export function openLocal(path: string, readOnly = false): Store {
+  const db = new DatabaseSync(path, { readOnly });
   db.exec("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;");
-  db.exec(schema());
+  if (!readOnly) db.exec(schema());
   return {
     async query<T>(statement: string, params: Param[] = []) {
       const ordered: Param[] = [];
@@ -40,10 +40,10 @@ export function openLocal(path: string): Store {
     },
   };
 }
-export function openStore(): Store {
+export function openStore(readOnly = false): Store {
   if (mode() === "demo") {
-    mkdirSync(".data", { recursive: true });
-    return openLocal(".data/demo.sqlite");
+    if (!readOnly) mkdirSync(".data", { recursive: true });
+    return openLocal(".data/demo.sqlite", readOnly);
   }
   if (!process.env.DATABASE_URL)
     throw new Error("Set DATABASE_URL for live mode");
@@ -51,6 +51,7 @@ export function openStore(): Store {
     ssl: "require",
     max: 1,
     prepare: false,
+    connection: readOnly ? { default_transaction_read_only: true } : {},
   });
   return {
     async query<T>(statement: string, params: Param[] = []) {
