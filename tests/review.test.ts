@@ -1,4 +1,8 @@
-import { reactionStats } from "../lib/reaction-stats.ts";
+import {
+  reactionStats,
+  pairLabel,
+  reviewerTotals,
+} from "../lib/reaction-stats.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openLocal } from "../lib/store.ts";
@@ -77,7 +81,13 @@ test("reaction rates include passes and exclude missing and failed reviews", asy
       text: { like: true, comment: null },
       metadata: {},
     }));
-    const rows = await reactionStats(db, "2026-11-25");
+    const pairs = await reactionStats(db, "2026-11-25");
+    assert.equal(pairs.length, 12);
+    assert.ok(pairs.every((pair) => pair.author !== pair.reviewer));
+    const labels = pairs.map((pair) => pairLabel(pair, true));
+    assert.equal(labels.filter((label) => label === "Pending").length, 4);
+    assert.equal(labels.filter((label) => label === "Pass").length, 3);
+    const rows = reviewerTotals(pairs);
     assert.equal(
       rows.reduce((n, row) => n + row.both, 0),
       3,

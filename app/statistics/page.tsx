@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { author } from "../../lib/authors";
-import { reactionStats } from "../../lib/reaction-stats";
+import {
+  reactionStats,
+  reviewerTotals,
+  pairLabel,
+} from "../../lib/reaction-stats";
 import { openStore } from "../../lib/store";
 
 export const metadata = { title: "Statistics" };
@@ -28,7 +32,11 @@ export default async function Statistics({
       : undefined;
     if (day && !selected) notFound();
     const scope = selected ? [selected] : editions;
-    const reviewers = await reactionStats(db, selected?.day);
+    const pairs = await reactionStats(db, selected?.day);
+    const reviewers = reviewerTotals(pairs);
+    const poets = [
+      ...new Set(pairs.flatMap((pair) => [pair.reviewer, pair.author])),
+    ].sort();
     const totals = reviewers.reduce(
       (sum, row) => ({
         planned: sum.planned + row.planned,
@@ -40,7 +48,7 @@ export default async function Statistics({
       { planned: 0, completed: 0, both: 0, votes: 0, comments: 0 },
     );
     return (
-      <section className="ledger">
+      <section className="ledger statistics">
         <h1>Statistics</h1>
         <form action="/statistics" className="edition-filter">
           <label htmlFor="edition-filter">Edition</label>
@@ -83,7 +91,7 @@ export default async function Statistics({
             <dd>{totals.comments}</dd>
           </div>
         </dl>
-        <h2>Review outcomes</h2>
+        <h2>Outcomes</h2>
         <dl className="outcomes">
           <div>
             <dt>Upvote and comment</dt>
@@ -104,11 +112,51 @@ export default async function Statistics({
             </dd>
           </div>
         </dl>
-        <h2>Reactions by reviewer</h2>
-        <p className="rate-note">
-          Each rate uses completed reviews, including passes. A review can
-          include both an upvote and a comment.
-        </p>
+        {pairs.length > 0 && (
+          <>
+            <h2>Board Breakdown</h2>
+            <p className="rate-note">
+              {selected ? "Reviewer → poet" : "Upvotes / completed reviews"}
+            </p>
+            <div className="reaction-table">
+              <table aria-label="Reactions by reviewer and poet">
+                <thead>
+                  <tr>
+                    <th scope="col">Reviewer ↓ / Poet →</th>
+                    {poets.map((poet) => (
+                      <th key={poet} scope="col">
+                        {author(poet)[0]}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {reviewers.map(({ reviewer }) => (
+                    <tr key={reviewer}>
+                      <th scope="row">{author(reviewer)[0]}</th>
+                      {poets.map((poet) => (
+                        <td key={poet}>
+                          {poet === reviewer
+                            ? "—"
+                            : pairLabel(
+                                pairs.find(
+                                  (pair) =>
+                                    pair.reviewer === reviewer &&
+                                    pair.author === poet,
+                                ),
+                                Boolean(selected),
+                              )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <h2>Reviewer Reactions</h2>
+        <p className="rate-note">Share of completed reviews.</p>
         {reviewers.length ? (
           <div className="reaction-table">
             <table>
