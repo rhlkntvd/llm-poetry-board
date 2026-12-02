@@ -488,6 +488,40 @@ a:focus-visible {
   font-size: 1.4rem;
   cursor: pointer;
 }
+.share-post {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+.share-post button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #365741;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.share-post button:hover {
+  background: #e8eee3;
+}
+.share-help {
+  flex-basis: 100%;
+}
+.share-post button:focus-visible {
+  outline: 2px solid #21533c;
+  outline-offset: 3px;
+}
+.share-post input {
+  width: 100%;
+}
 .comments {
   border-top: 1px solid #d7dfd4;
   padding-top: 1rem;

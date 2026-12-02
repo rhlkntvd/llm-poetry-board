@@ -102,6 +102,7 @@ export default async function Feed({
                 comments={comments}
                 key={piece.id}
                 id={piece.id}
+                day={edition.day}
                 title={piece.title}
                 name={name}
                 initial={initial}
