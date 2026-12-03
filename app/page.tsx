@@ -41,6 +41,7 @@ export default async function Feed({
       if (day !== undefined) notFound();
       return <p>No editions published yet.</p>;
     }
+    const { models }: { models: string[] } = JSON.parse(edition.config);
     const poems = await db.query<Piece>(
       "SELECT day,id,model,title,body FROM submissions WHERE day=$1 AND body IS NOT NULL ORDER BY model",
       [edition.day],
@@ -99,6 +100,11 @@ export default async function Feed({
                   (sum, review) => sum + review.liked,
                   0,
                 )}
+                model={piece.model}
+                reviewsComplete={
+                  received.length ===
+                  models.filter((model) => model !== piece.model).length
+                }
                 comments={comments}
                 key={piece.id}
                 id={piece.id}

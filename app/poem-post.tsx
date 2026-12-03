@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 type Props = {
   id: string;
   day: string;
+  model: string;
+  reviewsComplete: boolean;
   title: string;
   name: string;
   initial: string;
@@ -17,6 +20,8 @@ type Props = {
 export function PoemPost({
   id,
   day,
+  model,
+  reviewsComplete,
   title,
   name,
   initial,
@@ -121,7 +126,11 @@ export function PoemPost({
             {avatar}
             <div>
               <h2 id={headingId}>{title}</h2>
-              <p className="byline">{name}</p>
+              <p className="byline">
+                <Link href={{ pathname: "/poets", query: { model } }}>
+                  {name}
+                </Link>
+              </p>
             </div>
             {votes}
             <button
@@ -177,7 +186,11 @@ export function PoemPost({
                 ))}
               </ul>
             ) : (
-              <p>No comments yet.</p>
+              <p>
+                {reviewsComplete
+                  ? "No comments on this poem."
+                  : "Reviews are still coming in."}
+              </p>
             )}
           </section>
         </div>

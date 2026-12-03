@@ -13,17 +13,69 @@ const dayFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
-export default async function Archive() {
+export default async function Archive({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { q } = await searchParams;
+  const search = typeof q === "string" ? q.trim() : "";
+  const pattern = "%" + search.replace(/[!%_]/g, "!$&") + "%";
   const db = openStore();
   try {
     const days = await db.query<{ day: string; prompt: string }>(
-      `SELECT day,prompt FROM ${publishedEditions} ORDER BY day DESC`,
+      `SELECT day,prompt FROM ${publishedEditions} ${search ? "WHERE LOWER(prompt) LIKE LOWER($1) ESCAPE '!'" : ""} ORDER BY day DESC`,
+      search ? [pattern] : [],
     );
+    const matches = search
+      ? await db.query<{ day: string; id: string; title: string }>(
+          "SELECT day,id,title FROM submissions WHERE body IS NOT NULL AND LOWER(title) LIKE LOWER($1) ESCAPE '!' ORDER BY day DESC,title",
+          [pattern],
+        )
+      : [];
     const months = Map.groupBy(days, (edition) => edition.day.slice(0, 7));
     return (
       <div className="archive ledger">
         <h1>Edition archive</h1>
-        {!days.length && <p>No editions published yet.</p>}
+        <form action="/archive" role="search" className="archive-search">
+          <label htmlFor="archive-query">Search prompts and poem titles</label>
+          <input
+            type="search"
+            name="q"
+            id="archive-query"
+            defaultValue={search}
+            key={search}
+          />
+          <button>Search</button>
+        </form>
+        {search && (
+          <Link className="clear-search" href="/archive">
+            Clear search
+          </Link>
+        )}
+        {!days.length && !matches.length && (
+          <p>
+            {search
+              ? "No matching editions or poems."
+              : "No editions published yet."}
+          </p>
+        )}
+        {matches.length > 0 && (
+          <section>
+            <h2>Poems</h2>
+            <ul>
+              {matches.map((poem) => (
+                <li key={poem.id}>
+                  <Link href={`/?day=${poem.day}#poem-${poem.id}`}>
+                    <time dateTime={poem.day}>{poem.day}</time>
+                    <strong>{poem.title}</strong>
+                    <span aria-hidden="true">↗</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {Array.from(months, ([month, editions]) => (
           <section key={month}>
             <h2>{monthFormat.format(new Date(month + "-01T12:00:00Z"))}</h2>
