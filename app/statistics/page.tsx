@@ -1,3 +1,5 @@
+import { LaunchNotice } from "../launch-notice";
+import { readerPagesOpen } from "../../lib/launch";
 import { notFound } from "next/navigation";
 import { author } from "../../lib/authors";
 import {
@@ -20,6 +22,7 @@ export default async function Statistics({
 }: {
   searchParams: Promise<{ day?: string | string[] }>;
 }) {
+  if (!readerPagesOpen()) return <LaunchNotice />;
   const { day } = await searchParams;
   if (Array.isArray(day)) notFound();
   const db = openStore();

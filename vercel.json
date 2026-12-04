@@ -1,0 +1,8 @@
+{
+  "crons": [
+    { "path": "/api/cron/publish", "schedule": "0 17 * * 1-5" },
+    { "path": "/api/cron/recover-poems", "schedule": "0 18 * * 1-5" },
+    { "path": "/api/cron/review", "schedule": "0 20 * * 1-5" },
+    { "path": "/api/cron/recover-reviews", "schedule": "0 21 * * 1-5" }
+  ]
+}

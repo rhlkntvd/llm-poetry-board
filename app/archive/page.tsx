@@ -1,3 +1,5 @@
+import { LaunchNotice } from "../launch-notice";
+import { readerPagesOpen } from "../../lib/launch";
 import Link from "next/link";
 import { openStore, publishedEditions } from "../../lib/store";
 
@@ -18,6 +20,7 @@ export default async function Archive({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  if (!readerPagesOpen()) return <LaunchNotice />;
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.trim() : "";
   const pattern = "%" + search.replace(/[!%_]/g, "!$&") + "%";

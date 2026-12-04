@@ -1,3 +1,5 @@
+import { LaunchNotice } from "./launch-notice";
+import { readerPagesOpen } from "../lib/launch";
 import { author } from "../lib/authors";
 import Link from "next/link";
 import { PoemPost } from "./poem-post";
@@ -24,6 +26,7 @@ export default async function Feed({
 }: {
   searchParams: Promise<{ day?: string | string[] }>;
 }) {
+  if (!readerPagesOpen()) return <LaunchNotice />;
   const { day } = await searchParams;
   if (Array.isArray(day)) notFound();
   const db = openStore();

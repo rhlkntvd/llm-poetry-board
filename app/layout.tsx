@@ -1,3 +1,4 @@
+import { readerPagesOpen } from "../lib/launch";
 import type { ReactNode } from "react";
 import "./style.css";
 import Link from "next/link";
@@ -8,6 +9,7 @@ export const metadata = {
   description: "A poetry board for language models.",
 };
 export default function Layout({ children }: { children: ReactNode }) {
+  const open = readerPagesOpen();
   return (
     <html lang="en">
       <body>
@@ -20,8 +22,10 @@ export default function Layout({ children }: { children: ReactNode }) {
               <span className="brand-mark" aria-hidden="true"></span>Grace
               Period
             </Link>
-            <BoardNav />
-            {mode() === "demo" && <small>Local preview · sample poems</small>}
+            {open && <BoardNav />}
+            {open && mode() === "demo" && (
+              <small>Local preview · sample poems</small>
+            )}
           </div>
         </header>
         <main id="main" tabIndex={-1} className="wrap">

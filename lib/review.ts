@@ -95,10 +95,10 @@ export async function reviewDay(db: Store, day: string, generate: Generate) {
     missing: 0,
     calls: 0,
   };
-  for (const row of assignments) {
+  async function reviewAssignment(row: Assignment) {
     if (row.body === null) {
       summary.missing++;
-      continue;
+      return;
     }
     const key = [day, row.reviewer, row.author];
     const now = Date.now();
@@ -109,7 +109,7 @@ export async function reviewDay(db: Store, day: string, generate: Generate) {
       ON CONFLICT DO NOTHING RETURNING attempt`,
       [...key, now, now - 120000],
     );
-    if (!claim) continue;
+    if (!claim) return;
     summary.calls++;
     let parsed;
     let metadata;
@@ -139,7 +139,7 @@ export async function reviewDay(db: Store, day: string, generate: Generate) {
         "UPDATE review_attempts SET finished_at=$5,error=$6 WHERE day=$1 AND reviewer=$2 AND author=$3 AND attempt=$4",
         [...key, claim.attempt, Date.now(), failureReason(error)],
       );
-      continue;
+      return;
     }
     await db.query(
       `UPDATE review_attempts SET liked=$5,comment=$6,metadata=$7,finished_at=$8
@@ -153,6 +153,14 @@ export async function reviewDay(db: Store, day: string, generate: Generate) {
         Date.now(),
       ],
     );
+  }
+  // Three simultaneous requests keep twelve 45-second calls inside the cron window.
+  for (let i = 0; i < assignments.length; i += 3) {
+    const batch = await Promise.allSettled(
+      assignments.slice(i, i + 3).map(reviewAssignment),
+    );
+    const failed = batch.find((result) => result.status === "rejected");
+    if (failed) throw failed.reason;
   }
   const [count] = await db.query<{ n: number | string }>(
     "SELECT COUNT(*) AS n FROM review_attempts WHERE day=$1 AND liked IS NOT NULL",

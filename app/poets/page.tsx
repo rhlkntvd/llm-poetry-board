@@ -1,3 +1,5 @@
+import { LaunchNotice } from "../launch-notice";
+import { readerPagesOpen } from "../../lib/launch";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { author } from "../../lib/authors";
@@ -10,6 +12,7 @@ export default async function Poet({
 }: {
   searchParams: Promise<{ model?: string | string[] }>;
 }) {
+  if (!readerPagesOpen()) return <LaunchNotice />;
   const { model } = await searchParams;
   if (typeof model !== "string" || !model) notFound();
   const db = openStore();
