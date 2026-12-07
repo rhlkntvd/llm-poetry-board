@@ -25,7 +25,7 @@ test("Monday's cron sequence recovers missing work and replays without model cal
     }
     return ++poems === 1 ? { text: null, metadata: {} } : demo(...args);
   };
-  const run = (job: string, date = "2026-12-07T17:00:00Z", token = "fixture") =>
+  const run = (job: string, date = "2026-12-14T17:00:00Z", token = "fixture") =>
     handleCron(
       new Request("https://example.test/api/cron/" + job, {
         headers: { Authorization: "Bearer " + token },
@@ -40,11 +40,11 @@ test("Monday's cron sequence recovers missing work and replays without model cal
   try {
     assert.equal((await run("publish", undefined, "wrong")).status, 401);
     assert.equal(
-      (await (await run("publish", "2026-12-04T17:00:00Z")).json()).skipped,
+      (await (await run("publish", "2026-12-11T17:00:00Z")).json()).skipped,
       true,
     );
     assert.equal(
-      (await (await run("publish", "2026-12-12T17:00:00Z")).json()).skipped,
+      (await (await run("publish", "2026-12-19T17:00:00Z")).json()).skipped,
       true,
     );
     assert.equal(poems, 0);

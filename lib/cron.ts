@@ -25,7 +25,7 @@ export async function handleCron(
 
   const day = pacificDay(now);
   const weekday = new Date(day + "T12:00:00Z").getUTCDay();
-  if (day < "2026-12-07" || weekday === 0 || weekday === 6)
+  if (day < "2026-12-14" || weekday === 0 || weekday === 6)
     return Response.json({ day, job, skipped: true });
 
   if (
