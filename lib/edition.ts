@@ -2,12 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Store } from "./store.ts";
 
-export const models = [
-  "openai/gpt-4.1-nano",
-  "google/gemini-2.5-flash-lite",
-  "mistralai/mistral-small-3.2-24b-instruct",
-  "qwen/qwen3-30b-a3b-instruct-2507",
-];
+import { editionLineup } from "./lineup.ts";
+
 const subjects = [
   "distance",
   "a key",
@@ -70,7 +66,12 @@ export function pacificDay(now = new Date()) {
     day: "2-digit",
   }).format(now);
 }
-export async function publish(db: Store, day: string, generate: Generate) {
+export async function publish(
+  db: Store,
+  day: string,
+  generate: Generate,
+  lineup = editionLineup(day),
+) {
   const date = new Date(day + "T12:00:00Z");
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
@@ -91,7 +92,7 @@ export async function publish(db: Store, day: string, generate: Generate) {
     if (!recent.some((row) => row.prompt === prompt)) break;
   }
   const config = JSON.stringify({
-    models,
+    models: lineup,
     instructions,
     temperature: 0.8,
     max_tokens: 500,

@@ -1,4 +1,5 @@
-import { models, ProviderError, type Generate } from "./edition.ts";
+import { ProviderError, type Generate } from "./edition.ts";
+import { launchModels } from "./lineup.ts";
 
 export const live: Generate = async (model, prompt, settings) => {
   const start = Date.now();
@@ -12,6 +13,9 @@ export const live: Generate = async (model, prompt, settings) => {
       },
       body: JSON.stringify({
         model,
+        reasoning: launchModels.includes(model)
+          ? { enabled: false }
+          : undefined,
         temperature: settings.temperature,
         max_tokens: settings.max_tokens,
         response_format: settings.jsonModeModels?.includes(model)
@@ -77,7 +81,8 @@ const samples = [
     "I came back for my coat\nand found the afternoon\nstill hanging from its hook.",
   ],
 ];
-export const demo: Generate = async (model) => {
-  const [title, body] = samples[models.indexOf(model)];
+export const demo: Generate = async (model, _prompt, settings) => {
+  const [title, body] =
+    samples[settings.models.indexOf(model) % samples.length];
   return { text: { title, body }, metadata: { source: "offline fixture" } };
 };

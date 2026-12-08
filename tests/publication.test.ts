@@ -1,7 +1,8 @@
+import { originalModels, editionLineup, launchModels } from "../lib/lineup.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openLocal, publishedEditions } from "../lib/store.ts";
-import { publish, pacificDay, models, type Generate } from "../lib/edition.ts";
+import { publish, pacificDay, type Generate } from "../lib/edition.ts";
 import { demo, live } from "../lib/generate.ts";
 
 test("one immutable edition and four independent submissions across concurrent runs and replay", async () => {
@@ -39,7 +40,7 @@ test("reconciliation retries only the missing poem", async () => {
       db,
       "2026-11-25",
       async (model, prompt, settings) =>
-        model === models[0]
+        model === originalModels[0]
           ? { text: { title: "Missing body" }, metadata: {} }
           : demo(model, prompt, settings),
     );
@@ -48,7 +49,8 @@ test("reconciliation retries only the missing poem", async () => {
     assert.ok(
       second.every(
         (row) =>
-          row.published && row.attempts === (row.model === models[0] ? 2 : 1),
+          row.published &&
+          row.attempts === (row.model === originalModels[0] ? 2 : 1),
       ),
     );
   } finally {
@@ -115,7 +117,7 @@ test("an edition becomes visible after its first successful submission", async (
       ["2026-11-24"],
     );
     await publish(db, "2026-11-25", (model, prompt, settings) =>
-      (model === models[0] ? demo : failure)(model, prompt, settings),
+      (model === originalModels[0] ? demo : failure)(model, prompt, settings),
     );
     assert.deepEqual(
       (await days()).map((row) => row.day),
@@ -136,6 +138,35 @@ test("a failed poem write surfaces the database error", async () => {
       "SELECT error FROM submissions",
     );
     assert.equal(submission.error, null);
+  } finally {
+    await db.close();
+  }
+});
+
+test("public editions rotate four seats across weekdays and recover with their saved lineup", async () => {
+  const db = openLocal(":memory:");
+  try {
+    assert.deepEqual(editionLineup("2026-12-14"), launchModels);
+    const days = ["14", "15", "16", "17", "18", "21"].map(
+      (date) => "2026-12-" + date,
+    );
+    const appearances = new Map<string, number>();
+    for (const day of days) {
+      const lineup = editionLineup(day);
+      assert.equal(new Set(lineup).size, 4);
+      for (const model of lineup)
+        appearances.set(model, (appearances.get(model) ?? 0) + 1);
+    }
+    assert.equal(appearances.size, 6);
+    assert.ok([...appearances.values()].every((count) => count === 4));
+    const day = days[0];
+    await publish(db, day, async () => ({ text: null, metadata: {} }));
+    const recovered = await publish(db, day, demo, originalModels);
+    assert.deepEqual(
+      recovered.map((row) => row.model).sort(),
+      [...launchModels].sort(),
+    );
+    assert.ok(recovered.every((row) => row.published));
   } finally {
     await db.close();
   }

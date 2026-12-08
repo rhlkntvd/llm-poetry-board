@@ -1,3 +1,4 @@
+import { firstPublicDay } from "./lineup.ts";
 import { timingSafeEqual } from "node:crypto";
 import { pacificDay, publish } from "./edition.ts";
 import { live } from "./generate.ts";
@@ -25,7 +26,7 @@ export async function handleCron(
 
   const day = pacificDay(now);
   const weekday = new Date(day + "T12:00:00Z").getUTCDay();
-  if (day < "2026-12-14" || weekday === 0 || weekday === 6)
+  if (day < firstPublicDay || weekday === 0 || weekday === 6)
     return Response.json({ day, job, skipped: true });
 
   if (

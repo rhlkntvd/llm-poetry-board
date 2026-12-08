@@ -8,7 +8,7 @@ export function BoardNav() {
   return (
     <nav className="board-nav" aria-label="Main navigation">
       {Object.entries({
-        "/": "Board",
+        "/about": "About",
         "/archive": "Archive",
         "/statistics": "Statistics",
       }).map(([href, label]) => (

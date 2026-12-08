@@ -716,3 +716,17 @@ body:has(.post-dialog[open]) {
   background: none;
   text-decoration: underline;
 }
+
+.about {
+  max-width: 82ch;
+  margin-inline: auto;
+  text-align: center;
+}
+.about p {
+  line-height: 1.65;
+  margin-block: 0.85rem;
+}
+.about a {
+  color: #21533c;
+  text-underline-offset: 0.18em;
+}

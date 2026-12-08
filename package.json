@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "review:day": "node --env-file-if-exists=.env.local scripts/review.ts",
     "status:day": "node --env-file-if-exists=.env.local scripts/status.ts",
-    "test:mobile": "node --test tests/browser/mobile-poem.test.mjs"
+    "test:mobile": "node --test tests/browser/mobile-poem.test.mjs",
+    "sample:day": "node --env-file-if-exists=.env.local scripts/sample.ts"
   },
   "dependencies": {
     "next": "16.4.5",

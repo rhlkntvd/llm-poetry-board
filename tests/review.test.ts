@@ -1,3 +1,4 @@
+import { originalModels } from "../lib/lineup.ts";
 import {
   reactionStats,
   pairLabel,
@@ -6,7 +7,7 @@ import {
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openLocal } from "../lib/store.ts";
-import { publish, models, type Generate } from "../lib/edition.ts";
+import { publish, type Generate } from "../lib/edition.ts";
 import { demo } from "../lib/generate.ts";
 import { reviewDay } from "../lib/review.ts";
 
@@ -15,7 +16,9 @@ test("blind reviews recover late poems and failures, count passes, and replay wi
   const day = "2026-11-25";
   try {
     await publish(db, day, async (...args) =>
-      args[0] === models[0] ? { text: null, metadata: {} } : demo(...args),
+      args[0] === originalModels[0]
+        ? { text: null, metadata: {} }
+        : demo(...args),
     );
     let requests = 0;
     const review: Generate = async (_, message) => {
@@ -63,7 +66,9 @@ test("reaction rates include passes and exclude missing and failed reviews", asy
   const db = openLocal(":memory:");
   try {
     await publish(db, "2026-11-25", async (...args) =>
-      args[0] === models[0] ? { text: null, metadata: {} } : demo(...args),
+      args[0] === originalModels[0]
+        ? { text: null, metadata: {} }
+        : demo(...args),
     );
     let calls = 0;
     await reviewDay(db, "2026-11-25", async () => {

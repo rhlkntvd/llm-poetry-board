@@ -1,7 +1,8 @@
+import { originalModels } from "../lib/lineup.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openLocal } from "../lib/store.ts";
-import { publish, models } from "../lib/edition.ts";
+import { publish } from "../lib/edition.ts";
 import { demo } from "../lib/generate.ts";
 import { reviewDay } from "../lib/review.ts";
 import { dayStatus } from "../lib/status.ts";
@@ -16,7 +17,9 @@ test("edition status accounts for late poems, recovery, exhausted attempts and p
   try {
     assert.equal(await dayStatus(db, day), null);
     await publish(db, day, async (...args) =>
-      args[0] === models[0] ? { text: null, metadata: {} } : demo(...args),
+      args[0] === originalModels[0]
+        ? { text: null, metadata: {} }
+        : demo(...args),
     );
     await reviewDay(db, day, async () => pass);
     const partial = await dayStatus(db, day);

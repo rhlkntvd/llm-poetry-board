@@ -39,7 +39,7 @@ export default async function Archive({
     const months = Map.groupBy(days, (edition) => edition.day.slice(0, 7));
     return (
       <div className="archive ledger">
-        <h1>Edition archive</h1>
+        <h1>Edition Archive</h1>
         <form action="/archive" role="search" className="archive-search">
           <label htmlFor="archive-query">Search prompts and poem titles</label>
           <input
