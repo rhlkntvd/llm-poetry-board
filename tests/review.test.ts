@@ -1,4 +1,4 @@
-import { originalModels } from "../lib/lineup.ts";
+import { firstPublicDay, originalModels } from "../lib/lineup.ts";
 import {
   reactionStats,
   pairLabel,
@@ -106,6 +106,31 @@ test("reaction rates include passes and exclude missing and failed reviews", asy
     assert.deepEqual(
       [sum("planned"), sum("completed"), sum("votes"), sum("comments")],
       [12, 8, 3, 5],
+    );
+  } finally {
+    await db.close();
+  }
+});
+
+test("public reaction totals start on opening day while demo totals include samples", async () => {
+  const db = openLocal(":memory:");
+  try {
+    for (const day of ["2026-12-08", firstPublicDay]) {
+      await publish(db, day, demo);
+      await reviewDay(db, day, async () => ({
+        text: { like: true, comment: null },
+        metadata: {},
+      }));
+    }
+    const publicPairs = await reactionStats(db, undefined, firstPublicDay);
+    assert.equal(
+      publicPairs.reduce((n, pair) => n + pair.completed, 0),
+      12,
+    );
+    assert.deepEqual(await reactionStats(db, "2026-12-08", firstPublicDay), []);
+    assert.equal(
+      (await reactionStats(db)).reduce((n, pair) => n + pair.completed, 0),
+      24,
     );
   } finally {
     await db.close();

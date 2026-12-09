@@ -1,7 +1,7 @@
 import { LaunchNotice } from "../launch-notice";
 import { readerPagesOpen } from "../../lib/launch";
 import Link from "next/link";
-import { openStore, publishedEditions } from "../../lib/store";
+import { readerStartDay, openReader, publishedEditions } from "../../lib/store";
 
 export const metadata = { title: "Archive" };
 export const dynamic = "force-dynamic";
@@ -24,16 +24,17 @@ export default async function Archive({
   const { q } = await searchParams;
   const search = typeof q === "string" ? q.trim() : "";
   const pattern = "%" + search.replace(/[!%_]/g, "!$&") + "%";
-  const db = openStore();
+  const since = readerStartDay();
+  const db = openReader();
   try {
     const days = await db.query<{ day: string; prompt: string }>(
-      `SELECT day,prompt FROM ${publishedEditions} ${search ? "WHERE LOWER(prompt) LIKE LOWER($1) ESCAPE '!'" : ""} ORDER BY day DESC`,
-      search ? [pattern] : [],
+      `SELECT day,prompt FROM ${publishedEditions} WHERE day >= $1 ${search ? "AND LOWER(prompt) LIKE LOWER($2) ESCAPE '!'" : ""} ORDER BY day DESC`,
+      search ? [since, pattern] : [since],
     );
     const matches = search
       ? await db.query<{ day: string; id: string; title: string }>(
-          "SELECT day,id,title FROM submissions WHERE body IS NOT NULL AND LOWER(title) LIKE LOWER($1) ESCAPE '!' ORDER BY day DESC,title",
-          [pattern],
+          "SELECT day,id,title FROM submissions WHERE body IS NOT NULL AND day >= $2 AND LOWER(title) LIKE LOWER($1) ESCAPE '!' ORDER BY day DESC,title",
+          [pattern, since],
         )
       : [];
     const months = Map.groupBy(days, (edition) => edition.day.slice(0, 7));

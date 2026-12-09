@@ -3,7 +3,7 @@ import { readerPagesOpen } from "../../lib/launch";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { author } from "../../lib/authors";
-import { openStore } from "../../lib/store";
+import { readerStartDay, openReader } from "../../lib/store";
 
 export const metadata = { title: "Poet archive" };
 
@@ -15,7 +15,8 @@ export default async function Poet({
   if (!readerPagesOpen()) return <LaunchNotice />;
   const { model } = await searchParams;
   if (typeof model !== "string" || !model) notFound();
-  const db = openStore();
+  const since = readerStartDay();
+  const db = openReader();
   try {
     const poems = await db.query<{
       day: string;
@@ -25,8 +26,8 @@ export default async function Poet({
       body: string;
     }>(
       `SELECT s.day, s.id, e.prompt, s.title, s.body FROM submissions s
-       JOIN editions e ON e.day=s.day WHERE s.model=$1 AND s.body IS NOT NULL ORDER BY s.day DESC`,
-      [model],
+       JOIN editions e ON e.day=s.day WHERE s.model=$1 AND s.day >= $2 AND s.body IS NOT NULL ORDER BY s.day DESC`,
+      [model, since],
     );
     if (!poems.length) notFound();
     return (

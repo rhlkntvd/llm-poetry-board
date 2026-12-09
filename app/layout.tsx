@@ -24,7 +24,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </Link>
             {open && <BoardNav />}
             {open && mode() === "demo" && (
-              <small>Local preview · sample poems</small>
+              <small>local preview · sample poems</small>
             )}
           </div>
         </header>

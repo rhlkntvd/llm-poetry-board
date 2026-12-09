@@ -7,7 +7,7 @@ import {
   reviewerTotals,
   pairLabel,
 } from "../../lib/reaction-stats";
-import { openStore } from "../../lib/store";
+import { readerStartDay, openReader } from "../../lib/store";
 
 export const metadata = { title: "Statistics" };
 export const dynamic = "force-dynamic";
@@ -25,17 +25,19 @@ export default async function Statistics({
   if (!readerPagesOpen()) return <LaunchNotice />;
   const { day } = await searchParams;
   if (Array.isArray(day)) notFound();
-  const db = openStore();
+  const since = readerStartDay();
+  const db = openReader();
   try {
     const editions = await db.query<{ day: string; poems: number | string }>(
-      "SELECT day, COUNT(*) AS poems FROM submissions WHERE body IS NOT NULL GROUP BY day ORDER BY day DESC",
+      "SELECT day, COUNT(*) AS poems FROM submissions WHERE body IS NOT NULL AND day >= $1 GROUP BY day ORDER BY day DESC",
+      [since],
     );
     const selected = day
       ? editions.find((edition) => edition.day === day)
       : undefined;
     if (day && !selected) notFound();
     const scope = selected ? [selected] : editions;
-    const pairs = await reactionStats(db, selected?.day);
+    const pairs = await reactionStats(db, selected?.day, since);
     const reviewers = reviewerTotals(pairs);
     const poets = [
       ...new Set(pairs.flatMap((pair) => [pair.reviewer, pair.author])),
