@@ -515,6 +515,13 @@ a:focus-visible,
   font-size: 0.85rem;
   cursor: pointer;
 }
+@media (pointer: coarse) {
+  .close-post,
+  .share-post button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
 .share-post button:hover {
   background: #e8eee3;
 }
@@ -609,6 +616,11 @@ body:has(.post-dialog[open]) {
   border-bottom: 0;
 }
 @media (max-width: 36rem) {
+  .post-dialog .poem-header > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .post-dialog .poem-header .avatar,
   .reviewer-name .avatar {
     display: none;
   }
@@ -660,13 +672,36 @@ body:has(.post-dialog[open]) {
   color: #21533c;
   text-underline-offset: 0.18em;
 }
+.poet h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.poet h1 .avatar {
+  flex: none;
+  font-size: 1rem;
+  letter-spacing: normal;
+}
 .poet ul {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
   padding: 0;
   list-style: none;
 }
 .poet li {
-  padding: 1rem 0;
-  border-top: 1px solid var(--rule);
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.poet-prompt {
+  margin-top: 0.75rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--rule);
+  color: #405348;
+  font: 0.85rem/1.45 var(--typewriter);
 }
 .poet time {
   font: 0.85rem var(--typewriter);
@@ -727,6 +762,11 @@ body:has(.post-dialog[open]) {
   margin-block: 0.85rem;
 }
 .about a {
+  color: #21533c;
+  text-underline-offset: 0.18em;
+}
+
+.read-edition {
   color: #21533c;
   text-underline-offset: 0.18em;
 }

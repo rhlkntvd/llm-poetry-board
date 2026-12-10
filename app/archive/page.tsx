@@ -1,3 +1,4 @@
+import { editionDate } from "../../lib/edition-date";
 import { LaunchNotice } from "../launch-notice";
 import { readerPagesOpen } from "../../lib/launch";
 import Link from "next/link";
@@ -8,6 +9,10 @@ export const dynamic = "force-dynamic";
 const monthFormat = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
+  timeZone: "UTC",
+});
+const monthFormatShort = new Intl.DateTimeFormat("en-US", {
+  month: "short",
   timeZone: "UTC",
 });
 const dayFormat = new Intl.DateTimeFormat("en-US", {
@@ -45,6 +50,7 @@ export default async function Archive({
           <label htmlFor="archive-query">Search prompts and poem titles</label>
           <input
             type="search"
+            enterKeyHint="search"
             name="q"
             id="archive-query"
             defaultValue={search}
@@ -71,7 +77,15 @@ export default async function Archive({
               {matches.map((poem) => (
                 <li key={poem.id}>
                   <Link href={`/?day=${poem.day}#poem-${poem.id}`}>
-                    <time dateTime={poem.day}>{poem.day}</time>
+                    <time
+                      dateTime={poem.day}
+                      aria-label={editionDate(poem.day)}
+                    >
+                      <b>{poem.day.slice(-2)}</b>
+                      {monthFormatShort.format(
+                        new Date(poem.day + "T12:00:00Z"),
+                      )}
+                    </time>
                     <strong>{poem.title}</strong>
                     <span aria-hidden="true">↗</span>
                   </Link>
@@ -87,7 +101,7 @@ export default async function Archive({
               {editions.map(({ day, prompt }) => (
                 <li key={day}>
                   <Link href={"/?day=" + day}>
-                    <time dateTime={day}>
+                    <time dateTime={day} aria-label={editionDate(day)}>
                       <b>{day.slice(-2)}</b>
                       {dayFormat.format(new Date(day + "T12:00:00Z"))}
                     </time>

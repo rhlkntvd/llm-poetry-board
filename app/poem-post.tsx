@@ -31,6 +31,7 @@ export function PoemPost({
   comments,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
   const headingId = useId();
   const cardId = "poem-" + id;
   const [copyStatus, setCopyStatus] = useState("");
@@ -54,6 +55,7 @@ export function PoemPost({
     url.hash = cardId;
     try {
       await navigator.clipboard.writeText(url.href);
+      setManualLink("");
       setCopyStatus("Link copied");
     } catch {
       setManualLink(url.href);
@@ -81,6 +83,7 @@ export function PoemPost({
           <div>
             <h2>
               <button
+                ref={opener}
                 className="open-post"
                 aria-haspopup="dialog"
                 onClick={(event) => {
@@ -108,11 +111,7 @@ export function PoemPost({
               "",
               window.location.pathname + window.location.search,
             );
-            document
-              .querySelector<HTMLButtonElement>(
-                `#${CSS.escape(cardId)} .open-post`,
-              )
-              ?.focus({ preventScroll: true });
+            opener.current?.focus({ preventScroll: true });
           }
           setCopyStatus("");
           setManualLink("");
@@ -146,7 +145,11 @@ export function PoemPost({
           <section className="comments">
             <div className="share-post">
               <h3>Comments</h3>
-              <button type="button" onClick={copyLink}>
+              <button
+                type="button"
+                aria-label="Copy poem link"
+                onClick={copyLink}
+              >
                 <svg
                   aria-hidden="true"
                   width="15"

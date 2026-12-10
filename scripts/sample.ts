@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { pacificDay, publish } from "../lib/edition.ts";
 import { live } from "../lib/generate.ts";
 import { reviewDay } from "../lib/review.ts";
+import { dayStatus } from "../lib/status.ts";
 import { openLocal } from "../lib/store.ts";
 
 if (!process.env.OPENROUTER_API_KEY)
@@ -29,7 +30,12 @@ try {
   else {
     const reviews = await reviewDay(db, day, live);
     console.table(reviews);
-    if (reviews.completed !== reviews.planned) process.exitCode = 1;
+    if (reviews.completed !== reviews.planned) {
+      const status = await dayStatus(db, day);
+      if (status?.outstandingReviews.length)
+        console.table(status.outstandingReviews);
+      process.exitCode = 1;
+    }
   }
 } finally {
   await db.close();

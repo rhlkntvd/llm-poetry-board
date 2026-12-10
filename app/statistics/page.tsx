@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { editionDate } from "../../lib/edition-date";
 import { LaunchNotice } from "../launch-notice";
 import { readerPagesOpen } from "../../lib/launch";
 import { notFound } from "next/navigation";
@@ -65,10 +67,17 @@ export default async function Statistics({
           >
             <option value="">All editions</option>
             {editions.map((edition) => (
-              <option key={edition.day}>{edition.day}</option>
+              <option key={edition.day} value={edition.day}>
+                {editionDate(edition.day)}
+              </option>
             ))}
           </select>
           <button type="submit">Apply</button>
+          {selected && (
+            <Link className="read-edition" href={"/?day=" + selected.day}>
+              Read this edition →
+            </Link>
+          )}
         </form>
         <dl className="summary">
           <div>

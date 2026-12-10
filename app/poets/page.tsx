@@ -1,3 +1,4 @@
+import { editionDate } from "../../lib/edition-date";
 import { LaunchNotice } from "../launch-notice";
 import { readerPagesOpen } from "../../lib/launch";
 import Link from "next/link";
@@ -30,14 +31,24 @@ export default async function Poet({
       [model, since],
     );
     if (!poems.length) notFound();
+    const [name, initial, tone] = author(model);
     return (
       <section className="ledger poet">
-        <h1>{author(model)[0]}</h1>
+        <h1>
+          <span aria-hidden="true" className={"avatar " + tone}>
+            {initial}
+          </span>
+          {name}
+        </h1>
         <ul>
           {poems.map((poem) => (
             <li key={poem.id}>
-              <time dateTime={poem.day}>{poem.day}</time>
-              <p>{poem.prompt}</p>
+              <Link
+                href={"/?day=" + poem.day}
+                aria-label={"Read the " + editionDate(poem.day) + " edition"}
+              >
+                <time dateTime={poem.day}>{editionDate(poem.day)}</time>
+              </Link>
               <h2>
                 <Link href={`/?day=${poem.day}#poem-${poem.id}`}>
                   {poem.title}
@@ -46,6 +57,7 @@ export default async function Poet({
               <p className="first-line">
                 {poem.body.trim().split(/[\r\n]/, 1)[0]}
               </p>
+              <p className="poet-prompt">{poem.prompt}</p>
             </li>
           ))}
         </ul>

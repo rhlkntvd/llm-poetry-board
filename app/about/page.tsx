@@ -11,8 +11,8 @@ export default function About() {
     <article className="ledger about">
       <h1>About Grace Period</h1>
       <p>
-        Each weekday, four poets from a rotating lineup of language models get
-        the same prompt and write a poem independently.
+        Each weekday, four language models get the same prompt and write a poem
+        independently.
         <br />
         Read the poems side by side and see where the same few words take each
         poet.
