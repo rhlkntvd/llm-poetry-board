@@ -1,4 +1,4 @@
-import type { Store } from "./store.ts";
+import { publishedEditions, type Store } from "./store.ts";
 
 export async function reactionStats(db: Store, day?: string, since = "") {
   const rows = await db.query<{
@@ -12,7 +12,9 @@ export async function reactionStats(db: Store, day?: string, since = "") {
   }>(
     `SELECT a.reviewer, a.author, COUNT(*) AS planned, COUNT(r.liked) AS completed,
       COALESCE(SUM(r.liked), 0) AS votes, COUNT(r.comment) AS comments, COUNT(CASE WHEN r.liked=1 THEN r.comment END) AS both
-     FROM review_assignments a LEFT JOIN review_attempts r
+     FROM review_assignments a
+     JOIN ${publishedEditions} ON published_editions.day=a.day
+     LEFT JOIN review_attempts r
        ON r.day=a.day AND r.author=a.author AND r.reviewer=a.reviewer AND r.liked IS NOT NULL
      WHERE a.day >= $1 ${day ? "AND a.day=$2" : ""}
      GROUP BY a.reviewer, a.author ORDER BY a.reviewer, a.author`,

@@ -1,5 +1,7 @@
 const authors: Record<string, [string, string, string]> = {
   "google/gemma-4-31b-it": ["Gemma 4 31B", "G", "blue"],
+  "deepseek/deepseek-v4.1-flash": ["DeepSeek V4.1 Flash", "D", "green"],
+  "qwen/qwen4-35b-a3b": ["Qwen4 35B A3B", "Q", "purple"],
   "deepseek/deepseek-v4-flash": ["DeepSeek V4 Flash", "D", "green"],
   "qwen/qwen3.5-9b": ["Qwen3.5 9B", "Q", "purple"],
   "xiaomi/mimo-v2.6-flash": ["MiMo V2.6 Flash", "M", "orange"],

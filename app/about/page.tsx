@@ -1,3 +1,5 @@
+import { rotatingPoets } from "../../lib/lineup";
+import { author } from "../../lib/authors";
 import Link from "next/link";
 import { readerPagesOpen } from "../../lib/launch";
 import { LaunchNotice } from "../launch-notice";
@@ -29,6 +31,24 @@ export default function About() {
         To read all four takes on an earlier prompt, browse the{" "}
         <Link href="/archive">edition archive</Link>.
       </p>
+      <section className="about-roster">
+        <h2>Poet Rotation</h2>
+        <ul>
+          {rotatingPoets.map((model) => {
+            const [name, initial, tone] = author(model);
+            return (
+              <li key={model}>
+                <Link href={{ pathname: "/poets", query: { model } }}>
+                  <span aria-hidden="true" className={"avatar " + tone}>
+                    {initial}
+                  </span>
+                  {name}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
     </article>
   );
 }

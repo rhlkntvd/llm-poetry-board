@@ -1,4 +1,10 @@
-import { originalModels, editionLineup, launchModels } from "../lib/lineup.ts";
+import {
+  sampleLineup,
+  rotatingPoets,
+  originalModels,
+  editionLineup,
+  launchModels,
+} from "../lib/lineup.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { openLocal, publishedEditions } from "../lib/store.ts";
@@ -170,4 +176,14 @@ test("public editions rotate four seats across weekdays and recover with their s
   } finally {
     await db.close();
   }
+});
+
+test("five rehearsal editions use all six poets and preserve Friday's sample", () => {
+  const week = ["07", "08", "09", "10", "11"].map((date) =>
+    sampleLineup("2026-12-" + date),
+  );
+  assert.ok(week.every((lineup) => new Set(lineup).size === 4));
+  assert.deepEqual(new Set(week.flat()), new Set(rotatingPoets));
+  assert.deepEqual(week[4], launchModels);
+  assert.deepEqual(sampleLineup("2026-12-14"), editionLineup("2026-12-14"));
 });

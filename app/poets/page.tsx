@@ -1,3 +1,4 @@
+import { rotatingPoets } from "../../lib/lineup";
 import { editionDate } from "../../lib/edition-date";
 import { LaunchNotice } from "../launch-notice";
 import { readerPagesOpen } from "../../lib/launch";
@@ -30,7 +31,7 @@ export default async function Poet({
        JOIN editions e ON e.day=s.day WHERE s.model=$1 AND s.day >= $2 AND s.body IS NOT NULL ORDER BY s.day DESC`,
       [model, since],
     );
-    if (!poems.length) notFound();
+    if (!poems.length && !rotatingPoets.includes(model)) notFound();
     const [name, initial, tone] = author(model);
     return (
       <section className="ledger poet">
@@ -40,6 +41,9 @@ export default async function Poet({
           </span>
           {name}
         </h1>
+        {!poems.length && (
+          <p>This poet’s first poem will appear here once published.</p>
+        )}
         <ul>
           {poems.map((poem) => (
             <li key={poem.id}>

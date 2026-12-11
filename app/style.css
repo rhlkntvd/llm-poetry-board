@@ -770,3 +770,33 @@ body:has(.post-dialog[open]) {
   color: #21533c;
   text-underline-offset: 0.18em;
 }
+
+.about-roster {
+  margin-top: 1.5rem;
+  border-top: 1px dashed var(--rule);
+  padding-top: 1rem;
+}
+.about-roster h2 {
+  font-size: 1.1rem;
+}
+.about-roster ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+}
+.about-roster a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  text-align: left;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.about-roster .avatar {
+  flex: none;
+}

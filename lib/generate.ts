@@ -1,6 +1,12 @@
 import { ProviderError, type Generate } from "./edition.ts";
 import { launchModels } from "./lineup.ts";
 
+const nonThinkingModels = new Set([
+  ...launchModels,
+  "deepseek/deepseek-v4-flash",
+  "qwen/qwen3.5-9b",
+]);
+
 export const live: Generate = async (model, prompt, settings) => {
   const start = Date.now();
   const response = await fetch(
@@ -13,7 +19,7 @@ export const live: Generate = async (model, prompt, settings) => {
       },
       body: JSON.stringify({
         model,
-        reasoning: launchModels.includes(model)
+        reasoning: nonThinkingModels.has(model)
           ? { enabled: false }
           : undefined,
         temperature: settings.temperature,

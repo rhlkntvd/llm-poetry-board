@@ -1,4 +1,4 @@
-import { launchModels } from "../lib/lineup.ts";
+import { sampleLineup } from "../lib/lineup.ts";
 import { mkdirSync } from "node:fs";
 import { pacificDay, publish } from "../lib/edition.ts";
 import { live } from "../lib/generate.ts";
@@ -9,6 +9,7 @@ import { openLocal } from "../lib/store.ts";
 if (!process.env.OPENROUTER_API_KEY)
   throw new Error("Set OPENROUTER_API_KEY for the sample run");
 const day = process.argv[2] ?? pacificDay();
+const lineup = sampleLineup(day);
 mkdirSync(".data", { recursive: true });
 const db = openLocal(".data/demo.sqlite");
 try {
@@ -19,12 +20,12 @@ try {
   if (
     existing &&
     JSON.stringify(JSON.parse(existing.config).models) !==
-      JSON.stringify(launchModels)
+      JSON.stringify(lineup)
   )
     throw new Error(
       "A different lineup already owns this local edition. Choose another weekday.",
     );
-  const poems = await publish(db, day, live, launchModels);
+  const poems = await publish(db, day, live, lineup);
   console.table(poems);
   if (poems.some((row) => !row.published)) process.exitCode = 1;
   else {

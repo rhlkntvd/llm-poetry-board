@@ -25,6 +25,7 @@ function failureReason(error: unknown) {
   return "Unexpected review error";
 }
 type Assignment = {
+  liked: number | null;
   reviewer: string;
   author: string;
   title: string | null;
@@ -85,8 +86,10 @@ export async function reviewDay(db: Store, day: string, generate: Generate) {
     [day, ...pairs.flatMap((pair) => [pair.reviewer, pair.author])],
   );
   const assignments = await db.query<Assignment>(
-    `SELECT a.reviewer,a.author,s.title,s.body FROM review_assignments a
-    LEFT JOIN submissions s ON s.day=a.day AND s.model=a.author WHERE a.day=$1 ORDER BY a.position`,
+    `SELECT a.reviewer,a.author,s.title,s.body,r.liked FROM review_assignments a
+    LEFT JOIN submissions s ON s.day=a.day AND s.model=a.author
+    LEFT JOIN review_attempts r ON r.day=a.day AND r.reviewer=a.reviewer AND r.author=a.author AND r.liked IS NOT NULL
+    WHERE a.day=$1 ORDER BY a.position`,
     [day],
   );
   const summary = {
@@ -155,9 +158,10 @@ export async function reviewDay(db: Store, day: string, generate: Generate) {
     );
   }
   // Three simultaneous requests keep twelve 45-second calls inside the cron window.
-  for (let i = 0; i < assignments.length; i += 3) {
+  const unfinished = assignments.filter((row) => row.liked === null);
+  for (let i = 0; i < unfinished.length; i += 3) {
     const batch = await Promise.allSettled(
-      assignments.slice(i, i + 3).map(reviewAssignment),
+      unfinished.slice(i, i + 3).map(reviewAssignment),
     );
     const failed = batch.find((result) => result.status === "rejected");
     if (failed) throw failed.reason;

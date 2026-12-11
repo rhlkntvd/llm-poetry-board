@@ -1,3 +1,4 @@
+import { readerEdition } from "../lib/reader-edition.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { handleCron } from "../lib/cron.ts";
@@ -61,4 +62,78 @@ test("Monday's cron sequence recovers missing work and replays without model cal
   } finally {
     await db.close();
   }
+});
+
+test("the final Friday publishes and reviews; later jobs skip before opening the database", async (t) => {
+  const original = process.env;
+  process.env = {
+    ...original,
+    CRON_SECRET: "fixture",
+    BOARD_MODE: "live",
+    DATABASE_URL: "fixture",
+    OPENROUTER_API_KEY: "fixture",
+  };
+  t.after(() => {
+    process.env = original;
+  });
+  const db = openLocal(":memory:");
+  t.after(() => db.close());
+  const connect = t.mock.fn(() => ({ ...db, close: async () => {} }));
+  const generate: Generate = async (...args) =>
+    args[2].version.startsWith("review")
+      ? { text: { like: false, comment: null }, metadata: {} }
+      : demo(...args);
+  const request = new Request("https://example.test", {
+    headers: { Authorization: "Bearer fixture" },
+  });
+  const run = (day: string, job: string) =>
+    handleCron(request, job, {
+      now: new Date(day + "T17:00:00Z"),
+      connect,
+      generate,
+    });
+  assert.equal(
+    (await (await run("2027-03-12", "publish")).json()).published,
+    4,
+  );
+  assert.equal(
+    (await (await run("2027-03-12", "review")).json()).completed,
+    12,
+  );
+  for (const job of ["publish", "recover-poems", "review", "recover-reviews"]) {
+    const response = await run("2027-03-15", job);
+    assert.deepEqual(await response.json(), {
+      day: "2027-03-15",
+      job,
+      skipped: true,
+    });
+  }
+  assert.equal(connect.mock.callCount(), 2);
+  assert.equal((await readerEdition(db, "2026-12-14"))?.day, "2027-03-12");
+});
+
+test("opening-day publication requires a model key before opening the database", async (t) => {
+  const original = process.env;
+  process.env = {
+    ...original,
+    CRON_SECRET: "fixture",
+    BOARD_MODE: "live",
+    DATABASE_URL: "fixture",
+  };
+  delete process.env.OPENROUTER_API_KEY;
+  t.after(() => {
+    process.env = original;
+  });
+  const connect = t.mock.fn(() => {
+    throw new Error("Unexpected database access");
+  });
+  const response = await handleCron(
+    new Request("https://example.test/api/cron/publish", {
+      headers: { Authorization: "Bearer fixture" },
+    }),
+    "publish",
+    { now: new Date("2026-12-14T17:00:00Z"), connect },
+  );
+  assert.equal(response.status, 503);
+  assert.equal(connect.mock.callCount(), 0);
 });
